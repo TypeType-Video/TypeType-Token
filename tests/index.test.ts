@@ -28,6 +28,7 @@ const mockFetchYoutubeSabrSession = mock(
 	): Promise<YoutubeSabrSession> => ({
 		videoId,
 		client: client === "WEB" ? "WEB" : "MWEB",
+		userAgent: "test-agent",
 		visitorData: "visitor-data",
 		poToken: "visitor-bound-token",
 		streamingPot: `video-bound-${videoId}`,

@@ -1,6 +1,7 @@
 import Innertube, { ClientType, UniversalCache } from "youtubei.js";
 import { youtubeFetch } from "./youtube-fetch.ts";
 import { fetchYoutubeMwebConfig } from "./youtube-mweb-config.ts";
+import { mwebProfiles } from "./youtube-mweb-profiles.ts";
 import { installYoutubePlayerEvaluator } from "./youtube-player-evaluator.ts";
 import type { YoutubeSabrClient } from "./youtube-sabr-types.ts";
 
@@ -52,6 +53,7 @@ const sessions = new YoutubeInnertubeSessions<YoutubeInnertube>(async (client, v
 		client_type: client === "MWEB" ? ClientType.MWEB : ClientType.WEB,
 		fetch: youtubeFetch as typeof fetch,
 		visitor_data: visitorData,
+		...(client === "MWEB" ? { user_agent: mwebProfiles.current().userAgent } : {}),
 	});
 	if (client === "MWEB") {
 		innertube.session.context.client.clientVersion = (await fetchYoutubeMwebConfig()).clientVersion;

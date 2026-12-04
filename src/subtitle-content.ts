@@ -1,7 +1,7 @@
 import { fetchPoToken } from "./token-service.ts";
 import { fetchCaptionTracks, type RawCaptionTrack } from "./youtube-caption-tracks.ts";
 import { youtubeFetch } from "./youtube-fetch.ts";
-import { MWEB_USER_AGENT } from "./youtube-mweb-config.ts";
+import { mwebProfiles } from "./youtube-mweb-profiles.ts";
 
 export type SubtitleErrorCode =
 	| "subtitle_request_invalid"
@@ -74,7 +74,7 @@ async function fetchVttContent(
 			accept: "text/vtt,*/*;q=0.8",
 			origin: "https://m.youtube.com",
 			referer: "https://m.youtube.com/",
-			"user-agent": MWEB_USER_AGENT,
+			"user-agent": mwebProfiles.current().userAgent,
 			...(visitorData ? { "x-goog-visitor-id": visitorData } : {}),
 		},
 	});
