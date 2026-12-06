@@ -1,11 +1,11 @@
-import { mwebProfiles } from "./youtube-mweb-profiles.ts";
-
 export type YoutubeMwebConfig = {
 	clientVersion: string;
 };
 
 const MWEB_CONFIG_URL = "https://m.youtube.com/sw.js_data";
 const MWEB_REFERER = "https://m.youtube.com/sw.js";
+export const MWEB_USER_AGENT =
+	"Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36";
 
 export async function fetchYoutubeMwebConfig(
 	fetcher: typeof fetch = fetch,
@@ -15,7 +15,7 @@ export async function fetchYoutubeMwebConfig(
 			Accept: "*/*",
 			"Accept-Language": "en-US",
 			Referer: MWEB_REFERER,
-			"User-Agent": mwebProfiles.current().userAgent,
+			"User-Agent": MWEB_USER_AGENT,
 		},
 	});
 	if (!response.ok) {

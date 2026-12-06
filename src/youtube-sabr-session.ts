@@ -16,7 +16,6 @@ import {
 	type YoutubeInnertube,
 } from "./youtube-innertube-session.ts";
 import { withYoutubeClientVersion } from "./youtube-mweb-config.ts";
-import { mwebProfiles } from "./youtube-mweb-profiles.ts";
 import { toYoutubeSabrAdaptiveFormat } from "./youtube-sabr-adaptive-format.ts";
 import { youtubeSabrIdentityRefresher } from "./youtube-sabr-identity-refresher.ts";
 import { createYoutubeSabrPerformance } from "./youtube-sabr-performance.ts";
@@ -100,7 +99,6 @@ async function loadYoutubeSabrSession(
 		const session = await perf.measure("sessionBuild", () =>
 			buildYoutubeSabrSession(videoId, client, tokens, innertube, videoInfo, channelAvatarUrl),
 		);
-		if (client === "MWEB") mwebProfiles.noteServed(session.userAgent);
 		perf.complete();
 		return session;
 	} finally {
@@ -210,7 +208,6 @@ async function buildYoutubeSabrSession(
 		poToken: tokens.visitorBoundPoToken,
 		streamingPot: tokens.streamingPot,
 		tokenGeneration: tokens.generation,
-		userAgent: innertube.session.user_agent ?? "",
 		serverAbrStreamingUrl,
 		rawServerAbrStreamingUrl,
 		hlsManifestUrl,

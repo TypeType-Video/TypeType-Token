@@ -9,7 +9,6 @@ export type YoutubeSabrSession = {
 	poToken: string;
 	streamingPot: string;
 	tokenGeneration: string;
-	userAgent: string;
 	serverAbrStreamingUrl: string;
 	rawServerAbrStreamingUrl: string;
 	hlsManifestUrl: string | null;

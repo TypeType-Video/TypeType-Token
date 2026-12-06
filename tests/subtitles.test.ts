@@ -1,6 +1,6 @@
 import { describe, expect, it, mock } from "bun:test";
 import type { SubtitleTrack } from "../src/subtitles.ts";
-import { mwebProfiles } from "../src/youtube-mweb-profiles.ts";
+import { MWEB_USER_AGENT } from "../src/youtube-mweb-config.ts";
 import { fakeBotGuardModule } from "./botguard-context-fixtures.ts";
 import { tokenServiceModule } from "./token-service-fixtures.ts";
 
@@ -150,7 +150,7 @@ describe("fetchSubtitles", () => {
 		expect(requested.searchParams.get("tlang")).toBe("es");
 		expect(requestHeaders.get("origin")).toBe("https://m.youtube.com");
 		expect(requestHeaders.get("referer")).toBe("https://m.youtube.com/");
-		expect(requestHeaders.get("user-agent")).toBe(mwebProfiles.current().userAgent);
+		expect(requestHeaders.get("user-agent")).toBe(MWEB_USER_AGENT);
 	});
 
 	it("selects the refreshed automatic track", async () => {

@@ -1,6 +1,5 @@
 import { playbackTraceFromRequest, tracePlaybackRequest } from "./playback-diagnostics.ts";
 import { fetchPoToken, fetchSessionPoTokens } from "./token-service.ts";
-import { mwebProfiles } from "./youtube-mweb-profiles.ts";
 
 export async function handlePoTokenRequest(req: Request, url: URL): Promise<Response | null> {
 	if (req.method === "GET" && url.pathname === "/potoken") {
@@ -10,12 +9,10 @@ export async function handlePoTokenRequest(req: Request, url: URL): Promise<Resp
 			if (!videoId) {
 				return Response.json({ error: "videoId query parameter is required" }, { status: 400 });
 			}
-			const refresh = url.searchParams.get("refresh") === "true";
-			if (refresh) mwebProfiles.noteRefused();
 			return tokenResponse(() =>
 				fetchPoToken(
 					videoId,
-					refresh,
+					url.searchParams.get("refresh") === "true",
 					url.searchParams.get("refreshVideo") === "true",
 					trace ?? undefined,
 				),
