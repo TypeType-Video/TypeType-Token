@@ -1,6 +1,7 @@
 import { fetchChallenge } from "./botguard-challenge.ts";
 import { BotGuardContext, type BotGuardContextOpener } from "./botguard-page.ts";
-import { fetchIntegrityToken, fetchVisitorData } from "./innertube.ts";
+import { fetchVisitorData } from "./innertube.ts";
+import { fetchShortIntegrityToken } from "./integrity-token-pick.ts";
 import { type PlaybackTraceContext, tracePlaybackPhase } from "./playback-diagnostics.ts";
 import type { CachedSession } from "./video-bound-po-token.ts";
 
@@ -33,7 +34,7 @@ async function buildSessionIn(
 		context.execute(challenge),
 	);
 	const integrityTokenData = await tracePlaybackPhase(trace, "token.generate_it.fetch", () =>
-		fetchIntegrityToken(botguardResponse),
+		fetchShortIntegrityToken(botguardResponse),
 	);
 
 	const integrityToken = integrityTokenData.integrityToken;
