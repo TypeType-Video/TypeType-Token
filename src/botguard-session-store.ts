@@ -22,6 +22,8 @@ type BotGuardSessionStoreDependencies = {
 export class BotGuardSessionStore {
 	private current: CachedSession | null = null;
 	private refreshing: Promise<CachedSession> | null = null;
+	private candidate: CachedSession | null = null;
+	private building: Promise<CachedSession> | null = null;
 	private lastRefreshAt: number | null = null;
 	private lastError: string | null = null;
 	private readonly now: () => number;
@@ -68,10 +70,7 @@ export class BotGuardSessionStore {
 				this.current = session;
 				this.lastRefreshAt = this.now();
 				this.lastError = null;
-				if (previous !== null) {
-					previous.retired = true;
-					void this.dependencies.retire(previous);
-				}
+				if (previous !== null) this.retire(previous);
 				playbackTraceEvent(trace, "session.refresh.end", { outcome: "ok" });
 				return session;
 			})
@@ -90,6 +89,47 @@ export class BotGuardSessionStore {
 		return refresh;
 	}
 
+	/**
+	 * Builds a session that serves no one until promote(): YouTube puts most new identities on hold, so the caller
+	 * checks a candidate before it replaces the current session. A new candidate retires the previous one.
+	 */
+	nextCandidate(): Promise<CachedSession> {
+		if (this.building !== null) return this.building;
+		const build = this.dependencies
+			.build()
+			.then((session) => {
+				const previous = this.candidate;
+				this.candidate = session;
+				if (previous !== null) this.retire(previous);
+				return session;
+			})
+			.finally(() => {
+				if (this.building === build) this.building = null;
+			});
+		this.building = build;
+		return build;
+	}
+
+	candidateFor(generation: string): CachedSession | null {
+		const session = this.candidate;
+		if (session === null || session.generation !== generation || session.context.isClosed()) {
+			return null;
+		}
+		return this.now() < session.expiresAt ? session : null;
+	}
+
+	promote(generation: string): boolean {
+		const session = this.candidateFor(generation);
+		if (session === null) return false;
+		const previous = this.current;
+		this.current = session;
+		this.candidate = null;
+		this.lastRefreshAt = this.now();
+		this.lastError = null;
+		if (previous !== null) this.retire(previous);
+		return true;
+	}
+
 	status(): BotGuardSessionStatus {
 		return {
 			generation: this.current?.generation ?? null,
@@ -99,6 +139,11 @@ export class BotGuardSessionStore {
 			lastRefreshAt: this.lastRefreshAt,
 			lastError: this.lastError,
 		};
+	}
+
+	private retire(session: CachedSession): void {
+		session.retired = true;
+		void this.dependencies.retire(session);
 	}
 
 	private refreshedRecently(): boolean {

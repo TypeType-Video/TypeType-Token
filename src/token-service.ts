@@ -8,6 +8,7 @@ import {
 	RetiredBotGuardSessionError,
 	refreshVideoBoundPoToken,
 } from "./video-bound-po-token.ts";
+import { youtubeIdentityBudget } from "./youtube-identity-budget.ts";
 
 export type TokenResult = {
 	visitorData: string;
@@ -17,6 +18,7 @@ export type TokenResult = {
 	streamingPot: string;
 	generation: string;
 	expiresAt: number;
+	renewalDue: boolean;
 };
 
 export type SessionTokenResult = TokenResult & {
@@ -80,6 +82,31 @@ export async function fetchPoToken(
 	});
 }
 
+export class UnknownCandidateError extends Error {
+	constructor(generation: string) {
+		super(`no candidate session ${generation}`);
+		this.name = "UnknownCandidateError";
+	}
+}
+
+export async function nextCandidateGeneration(): Promise<string> {
+	return (await sessions.nextCandidate()).generation;
+}
+
+export function promoteCandidate(generation: string): boolean {
+	return sessions.promote(generation);
+}
+
+export async function fetchCandidatePoToken(
+	videoId: string,
+	generation: string,
+	trace?: PlaybackTraceContext,
+): Promise<TokenResult> {
+	const session = sessions.candidateFor(generation);
+	if (session === null) throw new UnknownCandidateError(generation);
+	return tokenResult(session, await getVideoBoundPoToken(session, videoId, trace));
+}
+
 export async function fetchSessionPoTokens(
 	videoId: string,
 	sessionBinding: string,
@@ -109,5 +136,6 @@ function tokenResult(currentSession: CachedSession, videoBoundPoToken: string): 
 		streamingPot: videoBoundPoToken,
 		generation,
 		expiresAt,
+		renewalDue: youtubeIdentityBudget.isRenewalDue(visitorData),
 	};
 }

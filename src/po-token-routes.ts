@@ -1,5 +1,10 @@
 import { playbackTraceFromRequest, tracePlaybackRequest } from "./playback-diagnostics.ts";
-import { fetchPoToken, fetchSessionPoTokens } from "./token-service.ts";
+import {
+	fetchPoToken,
+	fetchSessionPoTokens,
+	nextCandidateGeneration,
+	promoteCandidate,
+} from "./token-service.ts";
 
 export async function handlePoTokenRequest(req: Request, url: URL): Promise<Response | null> {
 	if (req.method === "GET" && url.pathname === "/potoken") {
@@ -18,6 +23,20 @@ export async function handlePoTokenRequest(req: Request, url: URL): Promise<Resp
 				),
 			);
 		});
+	}
+	if (req.method === "POST" && url.pathname === "/potoken/candidate") {
+		return tokenResponse(async () => ({ generation: await nextCandidateGeneration() }));
+	}
+	if (req.method === "POST" && url.pathname === "/potoken/promote") {
+		const body = (await req.json().catch(() => null)) as { generation?: unknown } | null;
+		const generation = normalizedString(body?.generation, 128);
+		if (!generation) {
+			return Response.json({ error: "generation is required" }, { status: 400 });
+		}
+		if (!promoteCandidate(generation)) {
+			return Response.json({ error: "no such candidate session" }, { status: 409 });
+		}
+		return Response.json({ generation });
 	}
 	if (req.method !== "POST" || url.pathname !== "/potoken/session") return null;
 	const trace = playbackTraceFromRequest(req);

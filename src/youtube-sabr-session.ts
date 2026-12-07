@@ -2,7 +2,7 @@ import { buildSabrFormat } from "googlevideo/utils";
 import { type IPlayerResponse, YTNodes } from "youtubei.js";
 import { KeyedSingleFlight } from "./keyed-single-flight.ts";
 import { type PlaybackTraceContext, playbackTraceEvent } from "./playback-diagnostics.ts";
-import { fetchPoToken, getOrRefreshSession } from "./token-service.ts";
+import { fetchCandidatePoToken, fetchPoToken, getOrRefreshSession } from "./token-service.ts";
 import { findYoutubeChannelAvatarUrl } from "./youtube-channel-avatar.ts";
 import {
 	cacheYoutubeChannelAvatar,
@@ -31,10 +31,11 @@ export async function fetchYoutubeSabrSession(
 	reloadPlaybackParamsToken?: string,
 	isolated = false,
 	trace?: PlaybackTraceContext,
+	candidate?: string,
 ): Promise<YoutubeSabrSession> {
-	if (reloadPlaybackParamsToken || isolated) {
+	if (reloadPlaybackParamsToken || isolated || candidate) {
 		playbackTraceEvent(trace, "sabr.session.mode", { mode: "isolated" });
-		return loadYoutubeSabrSession(videoId, client, reloadPlaybackParamsToken, trace);
+		return loadYoutubeSabrSession(videoId, client, reloadPlaybackParamsToken, trace, candidate);
 	}
 	playbackTraceEvent(trace, "sabr.session.mode", { mode: "singleflight" });
 	return sessionRequests.run(`${client}:${videoId}`, () =>
@@ -47,10 +48,15 @@ async function loadYoutubeSabrSession(
 	client: YoutubeSabrClient,
 	reloadPlaybackParamsToken?: string,
 	trace?: PlaybackTraceContext,
+	candidate?: string,
 ): Promise<YoutubeSabrSession> {
 	const perf = createYoutubeSabrPerformance(videoId, client, trace);
 	try {
-		let tokens = await perf.measure("poToken", () => fetchPoToken(videoId, false, false, trace));
+		let tokens = await perf.measure("poToken", () =>
+			candidate
+				? fetchCandidatePoToken(videoId, candidate, trace)
+				: fetchPoToken(videoId, false, false, trace),
+		);
 
 		let innertube = await perf.measure("innertube", () =>
 			getYoutubeInnertube(client, tokens.visitorData),
@@ -69,7 +75,8 @@ async function loadYoutubeSabrSession(
 		const usedUp =
 			isIdentityRefusal(playability?.status, playability?.reason) &&
 			youtubeIdentityBudget.noteRefusal(tokens.visitorData, videoId);
-		if (usedUp || isRejectedAnonymousSession(playability?.status, playability?.reason)) {
+		const rejected = usedUp || isRejectedAnonymousSession(playability?.status, playability?.reason);
+		if (rejected && !candidate) {
 			if (usedUp) console.log(`[identity] renewing after refusals, videoId=${videoId}`);
 			youtubeIdentityBudget.forget(tokens.visitorData);
 			const refreshed = await perf.measure("identityRefresh", () =>

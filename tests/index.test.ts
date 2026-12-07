@@ -16,6 +16,7 @@ const mockFetchPoToken = mock(
 		streamingPot: `video-bound-${videoId}`,
 		generation: "generation-1",
 		expiresAt: 1_000,
+		renewalDue: false,
 	}),
 );
 const mockFetchYoutubeSabrSession = mock(

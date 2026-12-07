@@ -13,6 +13,7 @@ describe("YouTube SABR identity refresh", () => {
 			streamingPot: "new-media-token",
 			generation: "generation-2",
 			expiresAt: 1_000,
+			renewalDue: false,
 		} satisfies TokenResult;
 		const refresher = new YoutubeSabrIdentityRefresher<string>({
 			refreshTokens: async (videoId) => {

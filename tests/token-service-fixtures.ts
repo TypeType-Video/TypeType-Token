@@ -20,6 +20,13 @@ export function tokenServiceModule(overrides: Record<string, unknown>): Record<s
 		fetchSessionPoTokens: async () => {
 			throw new Error("fetchSessionPoTokens is not mocked");
 		},
+		fetchCandidatePoToken: async () => {
+			throw new Error("fetchCandidatePoToken is not mocked");
+		},
+		nextCandidateGeneration: async () => {
+			throw new Error("nextCandidateGeneration is not mocked");
+		},
+		promoteCandidate: () => false,
 		keepSessionWarm: async (): Promise<number> => Date.now() + 60_000,
 		sessionStatus: (): BotGuardSessionStatus => IDLE_SESSION_STATUS,
 		...overrides,

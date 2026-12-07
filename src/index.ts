@@ -78,6 +78,7 @@ export async function handler(req: Request): Promise<Response> {
 					undefined,
 					url.searchParams.get("isolated") === "true",
 					trace ?? undefined,
+					url.searchParams.get("candidate") ?? undefined,
 				);
 				return Response.json(result);
 			});
