@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	isIdentityRefusal,
 	REFUSAL_WINDOW_MS,
+	RENEW_DUE_AFTER_PLAYER_CALLS,
 	ROTATE_AFTER_PLAYER_CALLS,
 	YoutubeIdentityBudget,
 } from "../src/youtube-identity-budget.ts";
@@ -19,6 +20,18 @@ describe("YoutubeIdentityBudget", () => {
 			ROTATE_AFTER_PLAYER_CALLS + 2,
 		]);
 		expect(budget.notePlayerCall("visitor-b")).toBe(false);
+	});
+
+	test("reports the renewal due well before renewing by itself", () => {
+		const budget = new YoutubeIdentityBudget();
+		for (let call = 1; call < RENEW_DUE_AFTER_PLAYER_CALLS; call += 1)
+			budget.notePlayerCall("visitor");
+		expect(budget.isRenewalDue("visitor")).toBe(false);
+
+		expect(budget.notePlayerCall("visitor")).toBe(false);
+
+		expect(budget.isRenewalDue("visitor")).toBe(true);
+		expect(RENEW_DUE_AFTER_PLAYER_CALLS).toBeLessThan(ROTATE_AFTER_PLAYER_CALLS);
 	});
 
 	test("renews after three different refused videos in a minute", () => {

@@ -82,3 +82,42 @@ describe("BotGuard session store warm-up", () => {
 		expect(warm.retired).toBe(true);
 	});
 });
+
+describe("BotGuard session store candidates", () => {
+	function store() {
+		const retired: string[] = [];
+		const sessions = new BotGuardSessionStore({
+			build: async () => session(2_000_000),
+			retire: async (s) => {
+				retired.push(s.generation);
+			},
+			now: () => 1_000_000,
+		});
+		return { sessions, retired };
+	}
+
+	it("keeps serving the current session while a candidate waits for its check", async () => {
+		const { sessions } = store();
+		const current = await sessions.get();
+
+		const candidate = await sessions.nextCandidate();
+
+		expect(await sessions.get()).toBe(current);
+		expect(sessions.candidateFor(candidate.generation)).toBe(candidate);
+		expect(sessions.candidateFor(current.generation)).toBeNull();
+	});
+
+	it("promotes only the candidate it built, and retires the session it replaces", async () => {
+		const { sessions, retired } = store();
+		const current = await sessions.get();
+		const first = await sessions.nextCandidate();
+		const second = await sessions.nextCandidate();
+
+		expect(sessions.promote(first.generation)).toBe(false);
+		expect(sessions.promote(second.generation)).toBe(true);
+
+		expect(await sessions.get()).toBe(second);
+		expect(retired).toEqual([first.generation, current.generation]);
+		expect(sessions.candidateFor(second.generation)).toBeNull();
+	});
+});

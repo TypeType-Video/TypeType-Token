@@ -5,7 +5,7 @@ import { parseYoutubePageAttestation } from "./youtube-page-attestation.ts";
 export const WEB_CLIENT_VERSION = Constants.CLIENTS.WEB.VERSION;
 export const WEB_USER_AGENT =
 	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) " +
-	"Chrome/131.0.0.0 Safari/537.3";
+	"Chrome/131.0.0.0 Safari/537.36";
 const YOUTUBE_HOME_URL = "https://www.youtube.com/";
 
 type AttGetChallenge = {
