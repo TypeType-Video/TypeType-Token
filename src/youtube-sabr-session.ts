@@ -16,6 +16,7 @@ import {
 	type YoutubeInnertube,
 } from "./youtube-innertube-session.ts";
 import { withYoutubeClientVersion } from "./youtube-mweb-config.ts";
+import { readPlayerExtras } from "./youtube-player-extras.ts";
 import { toYoutubeSabrAdaptiveFormat } from "./youtube-sabr-adaptive-format.ts";
 import { youtubeSabrIdentityRefresher } from "./youtube-sabr-identity-refresher.ts";
 import { createYoutubeSabrPerformance } from "./youtube-sabr-performance.ts";
@@ -224,5 +225,6 @@ async function buildYoutubeSabrSession(
 		metadata,
 		formats,
 		adaptiveFormats,
+		...readPlayerExtras(videoInfo, client),
 	};
 }

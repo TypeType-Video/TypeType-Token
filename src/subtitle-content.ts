@@ -1,7 +1,8 @@
 import { fetchPoToken } from "./token-service.ts";
-import { fetchCaptionTracks, type RawCaptionTrack } from "./youtube-caption-tracks.ts";
+import { fetchCaptionTracks } from "./youtube-caption-tracks.ts";
 import { youtubeFetch } from "./youtube-fetch.ts";
 import { MWEB_USER_AGENT } from "./youtube-mweb-config.ts";
+import type { RawCaptionTrack } from "./youtube-raw-caption-track.ts";
 
 export type SubtitleErrorCode =
 	| "subtitle_request_invalid"

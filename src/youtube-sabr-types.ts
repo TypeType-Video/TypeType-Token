@@ -1,4 +1,5 @@
 import type { SabrFormat } from "googlevideo/shared-types";
+import type { RawCaptionTrack } from "./youtube-raw-caption-track.ts";
 
 export type YoutubeSabrClient = "WEB" | "MWEB";
 
@@ -18,6 +19,18 @@ export type YoutubeSabrSession = {
 	metadata: YoutubeSabrMetadata;
 	formats: SabrFormat[];
 	adaptiveFormats: YoutubeSabrAdaptiveFormat[];
+	captions: RawCaptionTrack[];
+	storyboards: YoutubeSabrStoryboard[];
+};
+
+export type YoutubeSabrStoryboard = {
+	templateUrl: string;
+	width: number;
+	height: number;
+	count: number;
+	columns: number;
+	rows: number;
+	intervalMs: number;
 };
 
 export type YoutubeSabrMetadata = {
