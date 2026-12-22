@@ -35,28 +35,51 @@ export async function fetchSubtitleContent(
 	const request = parseSubtitleRequest(rawUrl);
 	const directUrl = refreshedVttUrl(rawUrl, request.translatedLanguageTag);
 	if (!needsPoToken(directUrl)) {
-		try {
-			return await fetchVttContent(directUrl, fetchYoutube);
-		} catch (error) {
-			if (error instanceof SubtitleFetchError && error.code === "subtitle_upstream_throttled") {
-				throw error;
-			}
-		}
+		const content = await tryVttContent(directUrl, fetchYoutube);
+		if (content) return content;
 	}
 
 	const { visitorData, poToken, videoBoundPoToken } = await fetchPoToken(request.videoId);
+	if (needsPoToken(directUrl)) {
+		const attested = withPoToken(directUrl, videoBoundPoToken);
+		const content = await tryVttContent(attested, fetchYoutube, visitorData);
+		if (content) return content;
+	}
 	const tracks = await fetchCaptionTracks(request.videoId, visitorData, poToken);
 	const track = selectTrack(tracks, request);
 	if (!track?.baseUrl) {
 		throw new SubtitleFetchError("Subtitle track not found", "subtitle_track_not_found", 404);
 	}
 	const url = refreshedVttUrl(track.baseUrl, request.translatedLanguageTag);
-	if (needsPoToken(url)) {
-		url.searchParams.set("pot", videoBoundPoToken);
-		url.searchParams.set("potc", "1");
-		url.searchParams.set("c", "MWEB");
+	return fetchVttContent(
+		needsPoToken(url) ? withPoToken(url, videoBoundPoToken) : url,
+		fetchYoutube,
+		visitorData,
+	);
+}
+
+// Null when the address no longer works, so the caller can ask YouTube for a new one.
+async function tryVttContent(
+	url: URL,
+	fetchYoutube: typeof youtubeFetch,
+	visitorData?: string,
+): Promise<Uint8Array | null> {
+	try {
+		return await fetchVttContent(url, fetchYoutube, visitorData);
+	} catch (error) {
+		if (error instanceof SubtitleFetchError && error.code === "subtitle_upstream_throttled") {
+			throw error;
+		}
+		return null;
 	}
-	return fetchVttContent(url, fetchYoutube, visitorData);
+}
+
+function withPoToken(url: URL, videoBoundPoToken: string): URL {
+	const attested = new URL(url);
+	attested.searchParams.set("pot", videoBoundPoToken);
+	attested.searchParams.set("potc", "1");
+	attested.searchParams.set("c", "MWEB");
+	return attested;
 }
 
 function needsPoToken(url: URL): boolean {
