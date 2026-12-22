@@ -3,6 +3,7 @@ import { fetchCaptionTracks } from "./youtube-caption-tracks.ts";
 import { youtubeFetch } from "./youtube-fetch.ts";
 import { MWEB_USER_AGENT } from "./youtube-mweb-config.ts";
 import type { RawCaptionTrack } from "./youtube-raw-caption-track.ts";
+import { needsPoToken, withPoToken } from "./youtube-timed-text.ts";
 
 export type SubtitleErrorCode =
 	| "subtitle_request_invalid"
@@ -72,20 +73,6 @@ async function tryVttContent(
 		}
 		return null;
 	}
-}
-
-function withPoToken(url: URL, videoBoundPoToken: string): URL {
-	const attested = new URL(url);
-	attested.searchParams.set("pot", videoBoundPoToken);
-	attested.searchParams.set("potc", "1");
-	attested.searchParams.set("c", "MWEB");
-	return attested;
-}
-
-function needsPoToken(url: URL): boolean {
-	return (
-		(url.searchParams.get("exp") ?? "").split(",").includes("xpe") && !url.searchParams.has("pot")
-	);
 }
 
 async function fetchVttContent(

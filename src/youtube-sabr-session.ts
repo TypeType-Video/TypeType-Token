@@ -225,6 +225,6 @@ async function buildYoutubeSabrSession(
 		metadata,
 		formats,
 		adaptiveFormats,
-		...readPlayerExtras(videoInfo, client),
+		...readPlayerExtras(videoInfo, client, tokens.videoBoundPoToken),
 	};
 }

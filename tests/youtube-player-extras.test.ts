@@ -22,6 +22,7 @@ test("captions and seek bar images come with the session", () => {
 			storyboards: new YTNodes.PlayerStoryboardSpec({ spec: SPEC }),
 		},
 		"MWEB",
+		"pot",
 	);
 	expect(extras.captions).toEqual([
 		{
@@ -44,5 +45,18 @@ test("captions and seek bar images come with the session", () => {
 });
 
 test("a video without captions or images gives empty lists", () => {
-	expect(readPlayerExtras({}, "MWEB")).toEqual({ captions: [], storyboards: [] });
+	expect(readPlayerExtras({}, "MWEB", "pot")).toEqual({ captions: [], storyboards: [] });
+});
+
+test("a caption address YouTube would answer empty is signed", () => {
+	const track = {
+		base_url: "/api/timedtext?v=abc&exp=xpe&lang=en",
+		name: { toString: () => "English" },
+		vss_id: ".en",
+		language_code: "en",
+	};
+	const captions = { caption_tracks: [track] } as unknown as YTNodes.PlayerCaptionsTracklist;
+	expect(readPlayerExtras({ captions }, "MWEB", "p=t").captions[0]?.baseUrl).toBe(
+		"https://m.youtube.com/api/timedtext?v=abc&exp=xpe&lang=en&pot=p%3Dt&potc=1&c=MWEB",
+	);
 });
