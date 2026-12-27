@@ -155,6 +155,11 @@ function prefetchYoutubeChannelAvatar(videoId: string, innertube: YoutubeInnertu
 		.catch(() => undefined);
 }
 
+function youtubeCategory(videoInfo: IPlayerResponse): string {
+	const microformat = videoInfo.microformat;
+	return microformat instanceof YTNodes.PlayerMicroformat ? (microformat.category ?? "") : "";
+}
+
 async function buildYoutubeSabrSession(
 	videoId: string,
 	client: YoutubeSabrClient,
@@ -205,6 +210,7 @@ async function buildYoutubeSabrSession(
 		viewCount: details?.view_count ?? 0,
 		thumbnailUrl: details?.thumbnail[0]?.url ?? "",
 		tags: details?.keywords ?? [],
+		category: youtubeCategory(videoInfo),
 		isLive: details?.is_live ?? false,
 		isLiveContent: details?.is_live_content ?? false,
 	};

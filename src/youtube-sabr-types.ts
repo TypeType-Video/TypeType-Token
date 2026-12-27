@@ -43,6 +43,7 @@ export type YoutubeSabrMetadata = {
 	viewCount: number;
 	thumbnailUrl: string;
 	tags: string[];
+	category: string;
 	isLive: boolean;
 	isLiveContent: boolean;
 };

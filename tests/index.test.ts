@@ -49,6 +49,7 @@ const mockFetchYoutubeSabrSession = mock(
 			viewCount: 1,
 			thumbnailUrl: "https://example.test/thumb.jpg",
 			tags: [],
+			category: "",
 			isLive: false,
 			isLiveContent: false,
 		},
