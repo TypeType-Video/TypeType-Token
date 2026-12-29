@@ -1,7 +1,9 @@
 import { fetchPoToken } from "./token-service.ts";
-import { fetchCaptionTracks, type RawCaptionTrack } from "./youtube-caption-tracks.ts";
+import { fetchCaptionTracks } from "./youtube-caption-tracks.ts";
 import { youtubeFetch } from "./youtube-fetch.ts";
 import { MWEB_USER_AGENT } from "./youtube-mweb-config.ts";
+import type { RawCaptionTrack } from "./youtube-raw-caption-track.ts";
+import { needsPoToken, withPoToken } from "./youtube-timed-text.ts";
 
 export type SubtitleErrorCode =
 	| "subtitle_request_invalid"
@@ -34,34 +36,43 @@ export async function fetchSubtitleContent(
 	const request = parseSubtitleRequest(rawUrl);
 	const directUrl = refreshedVttUrl(rawUrl, request.translatedLanguageTag);
 	if (!needsPoToken(directUrl)) {
-		try {
-			return await fetchVttContent(directUrl, fetchYoutube);
-		} catch (error) {
-			if (error instanceof SubtitleFetchError && error.code === "subtitle_upstream_throttled") {
-				throw error;
-			}
-		}
+		const content = await tryVttContent(directUrl, fetchYoutube);
+		if (content) return content;
 	}
 
 	const { visitorData, poToken, videoBoundPoToken } = await fetchPoToken(request.videoId);
+	if (needsPoToken(directUrl)) {
+		const attested = withPoToken(directUrl, videoBoundPoToken);
+		const content = await tryVttContent(attested, fetchYoutube, visitorData);
+		if (content) return content;
+	}
 	const tracks = await fetchCaptionTracks(request.videoId, visitorData, poToken);
 	const track = selectTrack(tracks, request);
 	if (!track?.baseUrl) {
 		throw new SubtitleFetchError("Subtitle track not found", "subtitle_track_not_found", 404);
 	}
 	const url = refreshedVttUrl(track.baseUrl, request.translatedLanguageTag);
-	if (needsPoToken(url)) {
-		url.searchParams.set("pot", videoBoundPoToken);
-		url.searchParams.set("potc", "1");
-		url.searchParams.set("c", "MWEB");
-	}
-	return fetchVttContent(url, fetchYoutube, visitorData);
+	return fetchVttContent(
+		needsPoToken(url) ? withPoToken(url, videoBoundPoToken) : url,
+		fetchYoutube,
+		visitorData,
+	);
 }
 
-function needsPoToken(url: URL): boolean {
-	return (
-		(url.searchParams.get("exp") ?? "").split(",").includes("xpe") && !url.searchParams.has("pot")
-	);
+// Null when the address no longer works, so the caller can ask YouTube for a new one.
+async function tryVttContent(
+	url: URL,
+	fetchYoutube: typeof youtubeFetch,
+	visitorData?: string,
+): Promise<Uint8Array | null> {
+	try {
+		return await fetchVttContent(url, fetchYoutube, visitorData);
+	} catch (error) {
+		if (error instanceof SubtitleFetchError && error.code === "subtitle_upstream_throttled") {
+			throw error;
+		}
+		return null;
+	}
 }
 
 async function fetchVttContent(

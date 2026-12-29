@@ -2,8 +2,8 @@ import { describe, expect, it, mock } from "bun:test";
 import type { PlaybackTraceContext } from "../src/playback-diagnostics.ts";
 import type { SubtitleTrack } from "../src/subtitles.ts";
 import type { TokenResult } from "../src/token-service.ts";
-import type { RawCaptionTrack } from "../src/youtube-caption-tracks.ts";
 import type { YoutubePlayerDecodeResponse } from "../src/youtube-player-decoder.ts";
+import type { RawCaptionTrack } from "../src/youtube-raw-caption-track.ts";
 import type { YoutubeSabrSession } from "../src/youtube-sabr-types.ts";
 import { tokenServiceModule } from "./token-service-fixtures.ts";
 
@@ -49,11 +49,14 @@ const mockFetchYoutubeSabrSession = mock(
 			viewCount: 1,
 			thumbnailUrl: "https://example.test/thumb.jpg",
 			tags: [],
+			category: "",
 			isLive: false,
 			isLiveContent: false,
 		},
 		formats: [],
 		adaptiveFormats: [],
+		captions: [],
+		storyboards: [],
 	}),
 );
 

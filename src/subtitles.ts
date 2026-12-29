@@ -1,5 +1,6 @@
 import { fetchPoToken } from "./token-service.ts";
-import { fetchCaptionTracks, type RawCaptionTrack } from "./youtube-caption-tracks.ts";
+import { fetchCaptionTracks } from "./youtube-caption-tracks.ts";
+import type { RawCaptionTrack } from "./youtube-raw-caption-track.ts";
 
 export type SubtitleTrack = {
 	url: string;

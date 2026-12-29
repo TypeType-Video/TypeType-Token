@@ -16,6 +16,7 @@ import {
 	type YoutubeInnertube,
 } from "./youtube-innertube-session.ts";
 import { withYoutubeClientVersion } from "./youtube-mweb-config.ts";
+import { readPlayerExtras } from "./youtube-player-extras.ts";
 import { toYoutubeSabrAdaptiveFormat } from "./youtube-sabr-adaptive-format.ts";
 import { youtubeSabrIdentityRefresher } from "./youtube-sabr-identity-refresher.ts";
 import { createYoutubeSabrPerformance } from "./youtube-sabr-performance.ts";
@@ -154,6 +155,11 @@ function prefetchYoutubeChannelAvatar(videoId: string, innertube: YoutubeInnertu
 		.catch(() => undefined);
 }
 
+function youtubeCategory(videoInfo: IPlayerResponse): string {
+	const microformat = videoInfo.microformat;
+	return microformat instanceof YTNodes.PlayerMicroformat ? (microformat.category ?? "") : "";
+}
+
 async function buildYoutubeSabrSession(
 	videoId: string,
 	client: YoutubeSabrClient,
@@ -204,6 +210,7 @@ async function buildYoutubeSabrSession(
 		viewCount: details?.view_count ?? 0,
 		thumbnailUrl: details?.thumbnail[0]?.url ?? "",
 		tags: details?.keywords ?? [],
+		category: youtubeCategory(videoInfo),
 		isLive: details?.is_live ?? false,
 		isLiveContent: details?.is_live_content ?? false,
 	};
@@ -224,5 +231,6 @@ async function buildYoutubeSabrSession(
 		metadata,
 		formats,
 		adaptiveFormats,
+		...readPlayerExtras(videoInfo, client, tokens.videoBoundPoToken),
 	};
 }
